@@ -1,5 +1,7 @@
 # SalesScope – Sales Analytics Dashboard
 
+![SalesScope Dashboard](screenshots/sales-dashboard.png)
+
 SalesScope is a frontend sales analytics dashboard built using React. It provides a simple interface to explore sales-related information and visualize business performance.
 
 ## Features
