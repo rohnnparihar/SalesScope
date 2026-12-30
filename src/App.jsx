@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './App.css';
 
 function App() {
+
   const [activePage, setActivePage] = useState('Dashboard');
 
   // Stores product form values
@@ -12,8 +13,22 @@ function App() {
     stock: ''
   });
 
-  // Stores all added products
-  const [products, setProducts] = useState([]);
+  // Loads saved products from LocalStorage
+  const [products, setProducts] = useState(() => {
+    const savedProducts = localStorage.getItem('salesScopeProducts');
+
+    return savedProducts ? JSON.parse(savedProducts) : [];
+  });
+
+  // Saves products whenever they change
+  useEffect(() => {
+    localStorage.setItem(
+      'salesScopeProducts',
+      JSON.stringify(products)
+    );
+  }, [products]);
+
+  // Continue your existing code here...
 
   const menuItems = [
     'Dashboard',
@@ -45,7 +60,9 @@ function App() {
       stock: Number(formData.stock)
     };
 
-    setProducts([...products, newProduct]);
+  setProducts((previousProducts) => {
+  return [...previousProducts, newProduct];
+});
 
     // Clears the form
     setFormData({
