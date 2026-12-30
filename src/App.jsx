@@ -38,6 +38,35 @@ function App() {
     'Reports'
   ];
 
+  function handleDelete(productId) {
+  const confirmDelete = window.confirm(
+    'Are you sure you want to delete this product?'
+  );
+
+  if (confirmDelete) {
+    setProducts((previousProducts) =>
+      previousProducts.filter(
+        (product) => product.id !== productId
+      )
+    );
+  }
+}
+
+function handleEdit(product) {
+  setFormData({
+    name: product.name,
+    category: product.category,
+    price: String(product.price),
+    stock: String(product.stock)
+  });
+
+  setProducts((previousProducts) =>
+    previousProducts.filter(
+      (item) => item.id !== product.id
+    )
+  );
+}
+
   // Updates form values when the user types
   function handleChange(event) {
     const { name, value } = event.target;
@@ -235,17 +264,34 @@ function App() {
                         <th>Category</th>
                         <th>Price</th>
                         <th>Stock</th>
+                        <th>Actions</th>
                       </tr>
                     </thead>
 
                     <tbody>
                       {products.map((product) => (
                         <tr key={product.id}>
-                          <td>{product.name}</td>
-                          <td>{product.category}</td>
-                          <td>₹{product.price.toFixed(2)}</td>
-                          <td>{product.stock}</td>
-                        </tr>
+  <td>{product.name}</td>
+  <td>{product.category}</td>
+  <td>₹{product.price.toFixed(2)}</td>
+  <td>{product.stock}</td>
+
+  <td>
+    <button
+      type="button"
+      onClick={() => handleEdit(product)}
+    >
+      Edit
+    </button>
+
+    <button
+      type="button"
+      onClick={() => handleDelete(product.id)}
+    >
+      Delete
+    </button>
+  </td>
+</tr>
                       ))}
                     </tbody>
                   </table>
