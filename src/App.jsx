@@ -4,6 +4,17 @@ import './App.css';
 function App() {
   const [activePage, setActivePage] = useState('Dashboard');
 
+  // Stores product form values
+  const [formData, setFormData] = useState({
+    name: '',
+    category: '',
+    price: '',
+    stock: ''
+  });
+
+  // Stores all added products
+  const [products, setProducts] = useState([]);
+
   const menuItems = [
     'Dashboard',
     'Sales',
@@ -11,6 +22,39 @@ function App() {
     'Customers',
     'Reports'
   ];
+
+  // Updates form values when the user types
+  function handleChange(event) {
+    const { name, value } = event.target;
+
+    setFormData({
+      ...formData,
+      [name]: value
+    });
+  }
+
+  // Adds a new product
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    const newProduct = {
+      id: Date.now(),
+      name: formData.name.trim(),
+      category: formData.category.trim(),
+      price: Number(formData.price),
+      stock: Number(formData.stock)
+    };
+
+    setProducts([...products, newProduct]);
+
+    // Clears the form
+    setFormData({
+      name: '',
+      category: '',
+      price: '',
+      stock: ''
+    });
+  }
 
   return (
     <div className="app-container">
@@ -31,7 +75,6 @@ function App() {
               {item}
             </button>
           ))}
-
         </nav>
       </aside>
 
@@ -59,7 +102,6 @@ function App() {
         {/* Dashboard */}
         {activePage === 'Dashboard' && (
           <section className="dashboard-cards">
-
             <div className="card">
               <p>Total Revenue</p>
               <h2>₹45,000</h2>
@@ -74,8 +116,8 @@ function App() {
 
             <div className="card">
               <p>Total Products</p>
-              <h2>35</h2>
-              <span>Products available</span>
+              <h2>{products.length}</h2>
+              <span>Products added</span>
             </div>
 
             <div className="card">
@@ -83,19 +125,121 @@ function App() {
               <h2>₹375</h2>
               <span>Average per order</span>
             </div>
-
           </section>
         )}
 
         {/* Products Page */}
         {activePage === 'Products' && (
-          <section className="card">
-            <h2>Product Management</h2>
-            <p>Add and manage your retail products here.</p>
+          <section className="products-section">
+
+            <div className="card product-form-card">
+              <h2>Add New Product</h2>
+              <p>Enter the details of your retail product.</p>
+
+              <form onSubmit={handleSubmit} className="product-form">
+
+                <div className="form-group">
+                  <label htmlFor="name">Product Name</label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    placeholder="e.g. Rice"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="category">Category</label>
+                  <input
+                    id="category"
+                    name="category"
+                    type="text"
+                    placeholder="e.g. Grocery"
+                    value={formData.category}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="price">Price (₹)</label>
+                  <input
+                    id="price"
+                    name="price"
+                    type="number"
+                    placeholder="e.g. 100"
+                    min="0.01"
+                    step="0.01"
+                    value={formData.price}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="stock">Stock Quantity</label>
+                  <input
+                    id="stock"
+                    name="stock"
+                    type="number"
+                    placeholder="e.g. 50"
+                    min="0"
+                    step="1"
+                    value={formData.stock}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <button type="submit" className="add-product-btn">
+                  Add Product
+                </button>
+
+              </form>
+            </div>
+
+            {/* Product Table */}
+            <div className="card product-table-card">
+              <h2>Product Inventory</h2>
+
+              {products.length === 0 ? (
+                <p className="empty-message">
+                  No products added yet. Add your first product above.
+                </p>
+              ) : (
+                <div className="table-wrapper">
+                  <table className="product-table">
+                    <thead>
+                      <tr>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {products.map((product) => (
+                        <tr key={product.id}>
+                          <td>{product.name}</td>
+                          <td>{product.category}</td>
+                          <td>₹{product.price.toFixed(2)}</td>
+                          <td>{product.stock}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
           </section>
         )}
 
-        {/* Sales Page */}
+        {/* Other Pages */}
         {activePage === 'Sales' && (
           <section className="card">
             <h2>Sales Management</h2>
@@ -103,7 +247,6 @@ function App() {
           </section>
         )}
 
-        {/* Customers Page */}
         {activePage === 'Customers' && (
           <section className="card">
             <h2>Customer Management</h2>
@@ -111,7 +254,6 @@ function App() {
           </section>
         )}
 
-        {/* Reports Page */}
         {activePage === 'Reports' && (
           <section className="card">
             <h2>Business Reports</h2>
